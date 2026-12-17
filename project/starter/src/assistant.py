@@ -66,6 +66,10 @@ class DocumentAssistant:
                 document_context=[]
             )
             print(f"Started new session {session_id}")
+
+        # Bind the tool logger to this session so tool calls are saved per session
+        self.tool_logger = ToolLogger(logs_dir="./logs", session_id=session_id)
+        self.tools = get_all_tools(self.retriever, self.tool_logger)
         return session_id
 
     def _session_exists(self, session_id: str) -> bool:
@@ -116,18 +120,17 @@ class DocumentAssistant:
     def process_message(self, user_input: str) -> Dict[str, Any]:
         """Process a user message using the LangGraph workflow."""
 
-#TODO: Complete the config dictionary to set the thread_ud, llm, and tools to the workflow
-        # Refer to README.md Task 2.6 for details
+        if not self.current_session:
+            raise ValueError("No active session. Call start_session() first.")
+
         config = {
             "configurable": {
-                "thread_id": self.current_session.session_id,# TODO: Set this to the session id of the current sessions
-                "llm": self.llm,# TODO Set this to the LLM instance (self.llm)
-                "tools": self.tools,# TODO Set this to the list of tools
+                "thread_id": self.current_session.session_id,
+                "llm": self.llm,
+                "tools": self.tools,
             }
         }
 
-        if not self.current_session:
-            raise ValueError("No active session. Call start_session() first.")
         initial_state: AgentState = {
             "messages": [],
             "user_input": user_input,
