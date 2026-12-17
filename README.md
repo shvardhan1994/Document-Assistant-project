@@ -14,12 +14,11 @@ cp .env.example .env              # add OPENAI_API_KEY to .env
 python main.py
 ```
 
-CLI commands: `/help`, `/docs` (list documents), `/quit`.
 
 ## Project Structure
 
 ```
-starter/
+project/
 ├── src/
 │   ├── schemas.py      # Pydantic models for structured LLM output and session state
 │   ├── retrieval.py    # In-memory document store and retrieval (keyword, type, amount)
@@ -31,6 +30,7 @@ starter/
 ├── sessions/           # Session histories, one JSON file per session (generated at runtime)
 ├── docs/               # Architecture diagram
 └── main.py             # Interactive CLI entry point
+└── requirements.txt    # Additional dependencies
 ```
 
 ## Architecture
@@ -70,7 +70,7 @@ All three agents follow the same pattern:
 - `document_statistics` – collection-level counts and amount totals.
 - `calculator` – evaluates an expression only after validating that it contains nothing but digits, whitespace, `+ - * /` and parentheses, so no names or function calls can reach `eval()`. Errors (invalid input, division by zero) are returned as strings instead of raising.
 
-Every tool call is logged by `ToolLogger`. The logger is bound to the session ID in `start_session`, so each session writes to its own file: `logs/session_<session_id>.json`.
+Every tool call is logged by `ToolLogger`. The logger is bound to the session ID in `start_session`, so each session writes to its own file: `logs/session_ab03f342-5f31-44c5-ab63-9286b39d335f.json`.
 
 ### 4. State and memory
 
@@ -83,7 +83,7 @@ The workflow is compiled with an `InMemorySaver` checkpointer. Each call to `pro
 
 `update_memory` runs after every agent. It asks the LLM, with `UpdateMemoryResponse` as the schema, for a conversation summary and the document IDs relevant to the last message, and stores them in `conversation_summary` and `active_documents`. Follow-up questions such as "what is its total?" can then be resolved against the documents discussed earlier.
 
-Session metadata and per-turn state are also written to `sessions/<session_id>.json`, so a session can be resumed with `start_session(user_id, session_id)`.
+Session metadata and per-turn state are also written to `sessions/ab03f342-5f31-44c5-ab63-9286b39d335f.json`, so a session can be resumed with `start_session(user_id, session_id)`.
 
 ### 5. Structured output
 
