@@ -67,7 +67,40 @@ def create_calculator_tool(logger: ToolLogger):
     Creates a calculator tool - TO BE IMPLEMENTED
     """
     # Your implementation here
-    pass
+    @tool
+    def calculator(expression: str) -> str:
+        """
+        Evaluate a basic mathematical expression.
+
+        Args:
+            expression: A mathematical expression using numbers, + - * / and parentheses (e.g. "5000 + 12500")
+
+        Returns:
+            The result of the calculation or an error message
+        """
+        try:
+            if not re.fullmatch(r"[\d\s+\-*/().]+", expression):
+                raise ValueError("Only numbers and basic math operations are allowed")
+
+            result = eval(expression)
+            formatted_result = f"Result: {expression} = {result}"
+
+            logger.log_tool_use(
+                "calculator",
+                {"expression": expression},
+                {"result": result}
+            )
+            return formatted_result
+        except Exception as e:
+            error_msg = f"Error calculating expression: {str(e)}"
+            logger.log_tool_use(
+                "calculator",
+                {"expression": expression},
+                {"error": error_msg}
+            )
+            return error_msg
+
+    return calculator
 
 
 def create_document_search_tool(retriever, logger: ToolLogger):

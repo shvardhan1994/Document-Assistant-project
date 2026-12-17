@@ -17,7 +17,11 @@ class DocumentChunk(BaseModel):
 # Refer to README.md Task 1.1 for detailed field requirements.
 class AnswerResponse(BaseModel):
     """Structured response for Q&A tasks - TO BE IMPLEMENTED"""
-    pass
+    question: str = Field(description= "Original user question")
+    answer: str = Field(description= "Generated answer")
+    sources: List[str] = Field(description="List of source document IDs used")
+    confidence: float = Field(description="Confidence score between 0 and 1")
+    timestamp: datetime = Field(default_factory=datetime.now, description="When the response was generated")
 
 
 
@@ -50,7 +54,9 @@ class UpdateMemoryResponse(BaseModel):
 # Refer to README.md Task 1.2 for detailed field requirements.
 class UserIntent(BaseModel):
     """User intent classification - TO BE IMPLEMENTED"""
-    pass
+    intent_type: str = Field(description="The classified intent: qa, summarization, calculation, or unknown")
+    confidence: float = Field(description="Confidence score between 0 and 1")
+    reasoning: str = Field(description=" Explanation for the classification")
 
 
 class SessionState(BaseModel):
